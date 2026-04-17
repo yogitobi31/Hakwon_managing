@@ -23,7 +23,12 @@ def update_student(db: Session, student_id: int, payload: schemas.StudentUpdate)
     student = db.query(models.Student).filter(models.Student.id == student_id).first()
     if not student:
         return None
-    for key, value in payload.model_dump(exclude_unset=True).items():
+
+    updates = payload.model_dump(exclude_unset=True)
+    if updates.get("name") is None and "name" in updates:
+        raise ValueError("name cannot be null")
+
+    for key, value in updates.items():
         setattr(student, key, value)
     db.commit()
     db.refresh(student)

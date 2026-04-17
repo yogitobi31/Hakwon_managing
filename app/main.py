@@ -26,7 +26,10 @@ def list_students(keyword: str | None = Query(default=None), db: Session = Depen
 
 @app.put("/api/students/{student_id}", response_model=schemas.StudentOut)
 def update_student(student_id: int, payload: schemas.StudentUpdate, db: Session = Depends(get_db)):
-    student = services.update_student(db, student_id, payload)
+    try:
+        student = services.update_student(db, student_id, payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     if not student:
         raise HTTPException(status_code=404, detail="student not found")
     return student
